@@ -1,0 +1,37 @@
+@model IEnumerable<MyWebsite2.Models.Book>
+@{
+    ViewBag.Title = "Purchase Confirmation";
+}
+
+<main>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <h4 class="alert-heading">
+            <i class="bi bi-check-circle"></i> Purchase Successful!
+        </h4>
+        <p>Thank you for your purchase! Your books have been ordered successfully.</p>
+        <hr>
+        <p class="mb-0">Order Total: <strong>@Model.Sum(b => b.Price).ToString("C")</strong></p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <h3>Books Purchased:</h3>
+    <div class="list-group">
+        @foreach (var book in Model)
+        {
+            <div class="list-group-item">
+                <div class="d-flex w-100 align-items-center gap-3">
+                    <img src="@Url.Content(book.ImagePath)" alt="@book.Title" style="height: 80px; width: 60px; object-fit: cover;" class="rounded" />
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">@book.Title</h5>
+                        <p class="mb-1 text-muted">Price: @book.Price.ToString("C")</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-4">
+        <a href="@Url.Action("SearchBook", "Home")" class="btn btn-primary">Shop Again</a>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">Back to Home</a>
+    </div>
+</main>

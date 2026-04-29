@@ -1,0 +1,15 @@
+﻿@{
+    ViewBag.Title = "Home Page";
+}
+
+<main>
+    <div class="container-fluid px-4 py-2">
+        <video src="~/Media/Video/book.mp4" autoplay muted class="img-fluid"></video>
+        <div class="d-flex flex-row gap-2 justify-content-between">
+            <input type="submit" value="Search Books" class="btn-success btn btn-lg w-100" />
+            <input type="submit" value="Rent Books" class="btn-success btn btn-lg w-100" />
+        </div>
+    </div>
+
+
+</main>

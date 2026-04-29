@@ -1,0 +1,41 @@
+﻿@model IEnumerable<MyWebsite2.Models.Book>
+@{
+    ViewBag.Title = "Rental Confirmation";
+}
+
+<main>
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <h4 class="alert-heading">
+            <i class="bi bi-check-circle"></i> Rental Successful!
+        </h4>
+        <p>Thank you for renting with us! Your books have been rented successfully.</p>
+        <hr>
+        <p class="mb-0">Rental Total: <strong>@((Model.Sum(b => b.Price * 0.10m)).ToString("C"))</strong></p>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <h3>Books Rented:</h3>
+    <div class="list-group">
+        @foreach (var book in Model)
+        {
+            <div class="list-group-item">
+                <div class="d-flex w-100 align-items-center gap-3">
+                    <img src="@Url.Content(book.ImagePath)" alt="@book.Title" style="height: 80px; width: 60px; object-fit: cover;" class="rounded" />
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">@book.Title</h5>
+                        <p class="mb-1 text-muted">
+                            Original Price: <span class="text-decoration-line-through">@book.Price.ToString("C")</span>
+                            <br />
+                            Rental Price (10%): <strong class="text-success">@((book.Price * 0.10m).ToString("C"))</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-4">
+        <a href="@Url.Action("RentBook", "Home")" class="btn btn-primary">Rent More Books</a>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-secondary">Back to Home</a>
+    </div>
+</main>

@@ -1,0 +1,159 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using MyWebsite2.Models;
+
+namespace MyWebsite2.Controllers
+{
+    public class HomeController : Controller
+    {
+        // In-memory list of books
+        private static List<Book> _books = new List<Book>
+        {
+            new Book { Id = 1, Title = "Book One", Price = 9.99m, ImagePath = "~/Media/Images/book1.jpg" },
+            new Book { Id = 2, Title = "Book Two", Price = 12.50m, ImagePath = "~/Media/Images/book2.jpg" },
+            new Book { Id = 3, Title = "Book Three", Price = 8.99m, ImagePath = "~/Media/Images/book3.jpg" },
+            new Book { Id = 4, Title = "Book Four", Price = 7.50m, ImagePath = "~/Media/Images/book4.jpg" },
+            new Book { Id = 5, Title = "Book Five", Price = 10.00m, ImagePath = "~/Media/Images/book5.jpg" },
+            new Book { Id = 6, Title = "Book Six", Price = 14.00m, ImagePath = "~/Media/Images/book6.jpg" },
+            new Book { Id = 7, Title = "Book Seven", Price = 11.25m, ImagePath = "~/Media/Images/book7.jpg" },
+            new Book { Id = 8, Title = "Book Eight", Price = 6.75m, ImagePath = "~/Media/Images/book8.jpg" },
+        };
+
+        // In-memory shopping cart
+        private static List<Book> _cart = new List<Book>();
+
+        // In-memory rental cart
+        private static List<Book> _rentCart = new List<Book>();
+
+        public ActionResult Index()
+        {
+            return View();
+        }
+
+        public ActionResult SearchBook(string q)
+        {
+            var results = _books.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                results = results.Where(b => b.Title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            return View(results.ToList());
+        }
+
+        public ActionResult RentBook(string q)
+        {
+            var results = _books.AsEnumerable();
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                results = results.Where(b => b.Title.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            return View(results.ToList());
+        }
+
+        [HttpPost]
+        public ActionResult AddToCart(int id)
+        {
+            var book = _books.FirstOrDefault(b => b.Id == id);
+            if (book == null)
+                return HttpNotFound();
+
+            var cart = Session["Cart"] as List<Book>;
+            if (cart == null)
+            {
+                cart = new List<Book>();
+                Session["Cart"] = cart;
+            }
+
+            cart.Add(book);
+
+            return RedirectToAction("Cart");
+        }
+
+        public ActionResult Cart()
+        {
+            var cart = Session["Cart"] as List<Book> ?? new List<Book>();
+            return View(cart);
+        }
+
+        [HttpPost]
+        public ActionResult Buy()
+        {
+            var cart = Session["Cart"] as List<Book> ?? new List<Book>();
+            if (cart == null || !cart.Any())
+            {
+                return RedirectToAction("Cart");
+            }
+
+            // Pass cart to confirmation view
+            return View(cart);
+        }
+
+        [HttpPost]
+        public ActionResult AddToRent(int id)
+        {
+            var book = _books.FirstOrDefault(b => b.Id == id);
+            if (book == null)
+                return HttpNotFound();
+
+            var rentCart = Session["RentCart"] as List<Book>;
+            if (rentCart == null)
+            {
+                rentCart = new List<Book>();
+                Session["RentCart"] = rentCart;
+            }
+
+            rentCart.Add(book);
+
+            return RedirectToAction("RentCart");
+        }
+
+        public ActionResult RentCart()
+        {
+            var rentCart = Session["RentCart"] as List<Book> ?? new List<Book>();
+            return View(rentCart);
+        }
+
+        [HttpPost]
+        public ActionResult RentConfirm()
+        {
+            var rentCart = Session["RentCart"] as List<Book> ?? new List<Book>();
+            if (rentCart == null || !rentCart.Any())
+            {
+                return RedirectToAction("RentCart");
+            }
+
+            return View(rentCart);
+        }
+
+        [HttpPost]
+        public ActionResult RemoveFromCart(int index)
+        {
+            var cart = Session["Cart"] as List<Book>;
+            if (cart != null && index >= 0 && index < cart.Count)
+            {
+                cart.RemoveAt(index);
+                Session["Cart"] = cart;
+            }
+
+            return RedirectToAction("Cart");
+        }
+
+        [HttpPost]
+        public ActionResult RemoveFromRent(int index)
+        {
+            var rentCart = Session["RentCart"] as List<Book>;
+            if (rentCart != null && index >= 0 && index < rentCart.Count)
+            {
+                rentCart.RemoveAt(index);
+                Session["RentCart"] = rentCart;
+            }
+
+            return RedirectToAction("RentCart");
+        }
+    }
+}
